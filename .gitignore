@@ -1,0 +1,9 @@
+# Secrets — never commit
+.env
+*.conf
+rclone.conf
+*.b64
+
+# Local test artifacts
+/testdata/
+*.log

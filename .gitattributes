@@ -1,0 +1,11 @@
+# Shell scripts and Dockerfile MUST stay LF — they run inside Linux.
+# If these become CRLF the container fails with:
+#   /usr/local/bin/entrypoint.sh: /bin/sh^M: bad interpreter
+*.sh text eol=lf
+Dockerfile text eol=lf
+Containerfile text eol=lf
+
+# Config and docs can be either.
+*.md text
+*.json text
+*.example text
