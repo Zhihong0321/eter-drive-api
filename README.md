@@ -111,6 +111,69 @@ looks fine on a small file and destroys seeking on a 2 GB clip.
 **Step 4 is the one Railway users actually fail** — it's the ephemeral-filesystem
 trap, and it's why the config comes from a variable rather than the volume alone.
 
+### Verified results (2026-09-11)
+
+All of the above were run against the live deployment and passed:
+
+```
+A. small PUT              OK
+B. GET back               b'hello small object'
+C. 5 MiB PUT              OK
+D. LIST                   both objects listed
+E. RANGE bytes=1000-1099  HTTP 200, ContentRange: bytes 1000-1099/5242880, exact match
+```
+
+Encryption confirmed: an object written as `video/medium.bin` through the
+gateway is stored on Drive as `jt7617qe573o5njghk8loejub8/4mnhse93qck07ie2hbnudo6634`.
+
+Port note: Railway injects `$PORT`, so the server listens on **8080**, not 9000.
+Use `eter-drive-api.railway.internal:8080` from other services in the project.
+
+### Two gotchas found during bring-up
+
+**1. Buckets must be created with `CreateBucket`, not `rclone mkdir`.**
+The docs state: *"serve s3 will treat all directories in the root as buckets
+and ignore all files in the root. You can use CreateBucket to create folders
+under the root."* ([docs](https://rclone.org/commands/rclone_serve_s3/)) Until a
+bucket exists, every object operation returns `NoSuchBucket`.
+
+**2. boto3 clients need `ContentLength` and relaxed checksums.**
+Otherwise you get `MissingContentLength`, and the first request after a cold
+start may surface as `SSLError: EOF occurred in violation of protocol`.
+Working client config:
+
+```python
+Config(
+    signature_version="s3v4",
+    s3={"addressing_style": "path"},
+    request_checksum_calculation="when_required",
+    response_checksum_validation="when_required",
+)
+```
+
+---
+
+## ⚠️ Outstanding before production
+
+**Switch to your own Google OAuth client_id.** The current config uses
+rclone's shared client, and rclone warns:
+
+> *"gdrive: This remote uses rclone's shared Google Drive client_id, which is
+> being retired and will stop working during 2026. Create your own client_id
+> to avoid interruption."*
+
+This **will break during 2026**. Create a Desktop-app OAuth client in Google
+Cloud Console, publish the consent screen (Testing-mode refresh tokens expire
+after 7 days), then re-authorize and update `RCLONE_CONF_B64`.
+See https://rclone.org/drive/#making-your-own-client-id
+
+**Remove the public domain.** `eter-drive-api-production.up.railway.app` is
+currently reachable from the internet. In-project access only needs
+`eter-drive-api.railway.internal:8080`. Delete the public domain unless an
+external consumer genuinely requires it — and if so, put Cloudflare Access in
+front, because `serve s3` has no rate limiting and a single static key pair.
+
+
 ---
 
 ## Operating rules in your app
