@@ -21,14 +21,14 @@ ever sees a normal S3 endpoint.
 
 ## 2. Credentials
 
-Copy these exactly.
+Copy these exactly, except the two keys: take those from the `S3_AUTH_KEY` variable (`<key id>,<secret>`) on the Railway service. Never commit real keys.
 
 | Setting | Value |
 |---|---|
 | **Endpoint (inside the Railway project)** | `http://eter-drive-api.railway.internal:8080` |
 | **Endpoint (from anywhere else)** | `https://eter-drive-api-production.up.railway.app` |
-| **Access key ID** | `2786bde41425b9865bef010aa6209ebe` |
-| **Secret access key** | `bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a` |
+| **Access key ID** | `YOUR_ACCESS_KEY_ID` |
+| **Secret access key** | `YOUR_SECRET_ACCESS_KEY` |
 | **Region** | `us-east-1` (any non-empty value works; it is ignored) |
 | **Path-style addressing** | **`true` — REQUIRED** |
 | **Signature version** | `s3v4` (AWS Signature V4) |
@@ -98,8 +98,8 @@ from botocore.config import Config
 s3 = boto3.client(
     "s3",
     endpoint_url="http://eter-drive-api.railway.internal:8080",
-    aws_access_key_id="2786bde41425b9865bef010aa6209ebe",
-    aws_secret_access_key="bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a",
+    aws_access_key_id="YOUR_ACCESS_KEY_ID",
+    aws_secret_access_key="YOUR_SECRET_ACCESS_KEY",
     region_name="us-east-1",
     config=Config(
         signature_version="s3v4",
@@ -121,8 +121,8 @@ const s3 = new S3Client({
   region: "us-east-1",
   forcePathStyle: true,              // REQUIRED
   credentials: {
-    accessKeyId: "2786bde41425b9865bef010aa6209ebe",
-    secretAccessKey: "bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a",
+    accessKeyId: "YOUR_ACCESS_KEY_ID",
+    secretAccessKey: "YOUR_SECRET_ACCESS_KEY",
   },
 });
 ```
@@ -133,8 +133,8 @@ const s3 = new S3Client({
 cfg, err := config.LoadDefaultConfig(ctx,
     config.WithRegion("us-east-1"),
     config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(
-        "2786bde41425b9865bef010aa6209ebe",
-        "bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a",
+        "YOUR_ACCESS_KEY_ID",
+        "YOUR_SECRET_ACCESS_KEY",
         "",
     )),
 )
@@ -149,8 +149,8 @@ client := s3.NewFromConfig(cfg, func(o *s3.Options) {
 ```bash
 rclone config create drivetier s3 \
   provider Other \
-  access_key_id 2786bde41425b9865bef010aa6209ebe \
-  secret_access_key bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a \
+  access_key_id YOUR_ACCESS_KEY_ID \
+  secret_access_key YOUR_SECRET_ACCESS_KEY \
   endpoint http://eter-drive-api.railway.internal:8080 \
   force_path_style true
 
@@ -160,8 +160,8 @@ rclone lsd drivetier:
 ### CLI (AWS CLI)
 
 ```bash
-aws configure set aws_access_key_id 2786bde41425b9865bef010aa6209ebe
-aws configure set aws_secret_access_key bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a
+aws configure set aws_access_key_id YOUR_ACCESS_KEY_ID
+aws configure set aws_secret_access_key YOUR_SECRET_ACCESS_KEY
 aws configure set region us-east-1
 
 aws --endpoint-url http://eter-drive-api.railway.internal:8080 s3 ls
@@ -357,8 +357,8 @@ BUCKET = "video"
 s3 = boto3.client(
     "s3",
     endpoint_url=ENDPOINT,
-    aws_access_key_id="2786bde41425b9865bef010aa6209ebe",
-    aws_secret_access_key="bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a",
+    aws_access_key_id="YOUR_ACCESS_KEY_ID",
+    aws_secret_access_key="YOUR_SECRET_ACCESS_KEY",
     region_name="us-east-1",
     config=Config(
         signature_version="s3v4",

@@ -2,6 +2,7 @@
 
 This exists so the guide is not just prose — if it passes, the examples work.
 """
+import os
 import boto3
 from botocore.config import Config
 
@@ -11,8 +12,8 @@ BUCKET = "video"
 s3 = boto3.client(
     "s3",
     endpoint_url=ENDPOINT,
-    aws_access_key_id="2786bde41425b9865bef010aa6209ebe",
-    aws_secret_access_key="bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a",
+    aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
+    aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
     region_name="us-east-1",
     config=Config(
         signature_version="s3v4",

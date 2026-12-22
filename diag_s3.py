@@ -1,4 +1,5 @@
 """Diagnose the eter-drive-api S3 gateway."""
+import os
 import sys, traceback
 
 try:
@@ -8,8 +9,8 @@ except ImportError:
     print("boto3 missing"); sys.exit(1)
 
 ENDPOINT = "https://eter-drive-api-production.up.railway.app"
-KEY = "2786bde41425b9865bef010aa6209ebe"
-SECRET = "bcd07e7bc46f9f97b53a5da4beb22d5ccfaef156a7da2d405a4ae3db608bc79a"
+KEY = os.environ["S3_ACCESS_KEY_ID"]
+SECRET = os.environ["S3_SECRET_ACCESS_KEY"]
 
 cfg = Config(
     signature_version="s3v4",
